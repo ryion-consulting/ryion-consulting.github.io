@@ -140,7 +140,7 @@ WHERE = dict(
             "<b>Crossing dates can be estimates.</b> When readings are sparse, the border date is marked with an amber <b>?</b>. Check those before you export.",
             "<b>Borders are accurate to about a kilometre.</b> Right at a border, a reading can land next door. Vatican City counts as Italy.",
             "<b>Open water is not a country.</b> A cruise shows as a gap between ports.",
-            "<b>Layovers are not detected yet.</b> A stop at an airport can appear as a short trip. Delete it, or set a minimum trip length.",
+            "<b>Layovers are not detected yet.</b> A stop at an airport can appear as a short trip. Delete it, or raise Shortest trip counted in Settings.",
             "<b>Photos fill in only what they saw.</b> Imported trips stay estimates until you confirm them.",
             "<b>It is a record, not advice.</b> It counts days from your own data. It does not decide tax residency or visa eligibility.",
         ]),
