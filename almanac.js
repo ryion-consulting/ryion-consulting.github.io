@@ -9,16 +9,6 @@
   }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
   document.querySelectorAll("[data-reveal]").forEach((el) => seen.observe(el));
 
-  // App Store media is for review on this Mac: offer the link (and the videos) only where the
-  // git-ignored _artifacts link resolves, i.e. on the local preview server.
-  const review = document.querySelector(".review-link");
-  const away = document.querySelector(".store-off");
-  if (review) {
-    fetch(new URL("_artifacts/README.txt", review.href), { method: "HEAD", cache: "no-store" })
-      .then((r) => { if (r.ok) review.hidden = false; else if (away) away.hidden = false; })
-      .catch(() => { if (away) away.hidden = false; });
-  }
-
   if (calm) return;
 
   // The compass: its needle turns to the pointer, and the ring of ticks turns with the page.

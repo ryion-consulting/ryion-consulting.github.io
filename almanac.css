@@ -411,30 +411,3 @@ figcaption::before{counter-increment:fig;content:"Fig. " counter(fig);display:bl
   .doc .split.flip>figure{order:0}
 }
 @media (max-width:640px){.doc .fields div{grid-template-columns:minmax(0,1fr)}}
-
-/* ── App Store media (appstore.html, for review on this Mac) ── */
-.review-link{color:var(--muted)}
-.store-toc{display:flex;flex-wrap:wrap;gap:6px 26px;list-style:none;margin:0;padding:0}
-.store-toc a{color:var(--muted);text-decoration:none}
-.store-toc a:hover{color:var(--ink)}
-.store{max-width:var(--max);margin:0 auto;padding:clamp(36px,5vw,72px) var(--gut) 40px}
-.store-head h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,7vw,104px);line-height:.94;letter-spacing:-.04em;margin:.2em 0 0;font-variation-settings:"SOFT" 50}
-.store-head h1 em{font-style:italic;font-weight:300;color:var(--accent)}
-.store-head .lead{margin-top:22px}
-.store-off{margin-top:18px;padding:12px 16px;border:1px solid var(--ink);border-radius:4px;background:var(--card)}
-.media{margin-top:clamp(48px,6vw,88px);padding-top:28px;border-top:1px solid var(--ink)}
-.media h2{display:flex;align-items:center;gap:14px;font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.6vw,48px);letter-spacing:-.03em;margin:0}
-.media h2 img{width:48px;height:48px;border-radius:22.37%}
-.media h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font-family:var(--serif);font-weight:500;font-size:21px;margin:30px 0 14px}
-.media h3 small{font-family:var(--mono);font-weight:400;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 16px;overscroll-behavior-x:contain}
-.strip figure{flex:none;margin:0;scroll-snap-align:start}
-.strip img,.strip video{display:block;width:auto;height:420px;border-radius:10px;border:1px solid var(--hair-2);background:var(--card)}
-.landscape .strip img,.landscape .strip video{height:300px}
-.dev-ipad.portrait .strip img,.dev-ipad.portrait .strip video{height:360px}
-.strip video{background:#000}
-.strip a:focus-visible img{outline:2px solid var(--hue);outline-offset:2px}
-.strip figcaption{margin-top:8px;font-size:14px;color:var(--soft)}
-.strip figcaption::before{content:none}
-.strip figcaption b{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--hue);margin-right:4px}
-@media (max-width:640px){.strip img,.strip video{height:320px}.landscape .strip img,.landscape .strip video{height:200px}}

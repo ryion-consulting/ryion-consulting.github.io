@@ -27,9 +27,9 @@ Edit there, then run `python3 build.py` from the root.
 `assets/icon.png` is a 256px copy of the app icon; replace it when the app
 icon changes.
 
-`assets/screens/` holds the screenshots. They are scaled from the App Store
-screenshots in `AppStore/Screenshots/` (see the root README for how those are
-taken): 600px JPEGs for iPhone, 1400px for iPad and Mac.
+`assets/screens/` holds the screenshots the pages show: 600px JPEGs for
+iPhone, 1400px for iPad and Mac, scaled from the app's App Store
+screenshots (which live in the app's own repository).
 
 The `.nojekyll` at the root of RyionSite tells Pages to serve the files as
 they are rather than running them through Jekyll.

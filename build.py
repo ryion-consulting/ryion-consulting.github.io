@@ -4,19 +4,15 @@
     index.html                       the home page
     <App>/index.html                 each product page            (copy in site/content.py)
     <App>/<page>.html                guides, FAQ, support, privacy (copy in site/pages/<App>/)
-    appstore.html                    App Store media, for review on this Mac only
 
 The look is one stylesheet and one small script at the root, almanac.css and
 almanac.js, written by hand. Pages are plain static HTML with relative links,
-so the site works at any address. The build also makes the JPEG thumbnails
-for App Store screenshots (with `sips`), so run it on the Mac after the
-screenshots in <App>/AppStore/Screenshots/ change.
+so the site works at any address.
 """
 import html
 import math
 import os
 import re
-import subprocess
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "site"))
@@ -28,8 +24,7 @@ YEAR = 2026
 FONTS = ("family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100"
          "&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500")
 
-# The secondary pages of each app, in menu order, and the store names of the apps'
-# folders in ~/Documents/App Store Artifacts (see README).
+# The secondary pages of each app, in menu order.
 DOC_PAGES = {
     "BillCompass": ["features", "guide", "sync", "faq", "support", "privacy"],
     "WhereaboutsCompass": ["support", "privacy"],
@@ -64,7 +59,7 @@ def platforms(app, sep=" · "):
     return sep.join(app["platforms"] + ([app["extra"]] if app["extra"] else []))
 
 
-def head(title, desc, here, icon=None, robots=None):
+def head(title, desc, here, icon=None):
     r = up(here)
     extra = ""
     if icon:  # an app's own pages wear its app icon
@@ -73,8 +68,6 @@ def head(title, desc, here, icon=None, robots=None):
         extra += (f'\n<link rel="icon" href="{r}favicon.svg" type="image/svg+xml">'
                   f'\n<link rel="icon" href="{r}favicon-96.png" sizes="96x96" type="image/png">'
                   f'\n<link rel="apple-touch-icon" href="{r}apple-touch-icon.png">')
-    if robots:
-        extra += f'\n<meta name="robots" content="{robots}">'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -144,7 +137,7 @@ def footer(here):
     </nav>
   </div>
   <p class="foot-mark" aria-hidden="true">Ryion</p>
-  <p class="foot-base"><span>© {YEAR} Ryion</span><a class="review-link" href="{r}appstore.html" hidden>App Store media (this Mac only)</a></p>
+  <p class="foot-base"><span>© {YEAR} Ryion</span></p>
 </footer>
 <script src="{r}almanac.js" defer></script>
 </body>
@@ -379,92 +372,6 @@ def doc(a, page):
 {others(a, here)}{app_foot(a, here, page)}""" + footer(here)
 
 
-# ───────────────────────────── App Store media (local review) ─────────────────────────────
-
-DEVICES = [("iPhone-6.9", "iPhone 6.9″", "iphone"), ("iPad-13", "iPad 13″", "ipad"), ("Mac", "Mac", "mac")]
-STORE_NAME = {"BillCompass": "Bill Compass", "WhereaboutsCompass": "Whereabouts Compass", "CinematicTeleprompter": "Cinematic Teleprompter"}
-PREVIEWS = {"iPhone-6.9": ("iPhone-6.9.mp4", 886, 1920), "iPad-13": ("iPad-13.mp4", 1200, 1600)}
-
-
-def png_size(path):
-    with open(path, "rb") as f:
-        head_ = f.read(24)
-    return int.from_bytes(head_[16:20], "big"), int.from_bytes(head_[20:24], "big")
-
-
-def thumbnail(png, jpg, width):
-    """A JPEG of `png`, `width` pixels wide, made again whenever the PNG is newer."""
-    if os.path.exists(jpg) and os.path.getmtime(jpg) >= os.path.getmtime(png):
-        return
-    subprocess.run(["sips", "--resampleWidth", str(width), "-s", "format", "jpeg", "-s", "formatOptions", "80",
-                    png, "--out", jpg], check=True, capture_output=True)
-
-
-def store_media():
-    """Every App Store screenshot, as thumbnails linking to the full PNGs, and the App Preview
-    videos from _artifacts (git-ignored, so they exist only on this Mac)."""
-    blocks, toc = "", ""
-    for a in APPS:
-        base = os.path.join(ROOT, a["dir"], "AppStore", "Screenshots")
-        if not os.path.isdir(base):
-            continue
-        thumbs_dir = os.path.join(ROOT, a["dir"], "assets", "store")
-        os.makedirs(thumbs_dir, exist_ok=True)
-        wanted = set()
-        rows = ""
-        for folder, label, prefix in DEVICES:
-            d = os.path.join(base, folder)
-            if not os.path.isdir(d):
-                continue
-            files = sorted(f for f in os.listdir(d) if f.endswith(".png"))
-            if not files:
-                continue
-            w, h = png_size(os.path.join(d, files[0]))
-            orient = "portrait" if h > w else "landscape"
-            tw = 480 if prefix == "iphone" else (600 if orient == "portrait" else 800)
-            figs = ""
-            if folder in PREVIEWS:
-                name, vw, vh = PREVIEWS[folder]
-                src = f"_artifacts/{STORE_NAME[a['dir']].replace(' ', '%20')}/App%20Previews/{name}"
-                figs += (f'<figure class="clip"><video controls playsinline preload="metadata" width="{vw}" height="{vh}" src="{src}#t=3" '
-                         f'onerror="this.closest(\'figure\').remove()"></video><figcaption>App Preview</figcaption></figure>')
-            for f in files:
-                png = os.path.join(d, f)
-                jpg_name = f"{prefix}-{f[:-4]}.jpg"
-                wanted.add(jpg_name)
-                thumbnail(png, os.path.join(thumbs_dir, jpg_name), tw)
-                pw, ph = png_size(png)
-                nice = re.sub(r"^\d+-", "", f[:-4]).replace("-", " ").capitalize()
-                rel = f"{a['dir']}/AppStore/Screenshots/{folder}/{f}"
-                figs += (f'<figure><a href="{rel}"><img src="{a["dir"]}/assets/store/{jpg_name}" width="{tw}" height="{round(tw * ph / pw)}" '
-                         f'loading="lazy" alt="{esc(a["name"])} on {label}: {esc(nice)}"></a>'
-                         f'<figcaption><b>{f[:2]}</b> {esc(nice)}</figcaption></figure>')
-            rows += (f'<div class="media-row {orient} dev-{prefix}"><h3>{label}<small>{len(files)} screenshots · {pw} × {ph} PNG</small></h3>'
-                     f'<div class="strip" tabindex="0">{figs}</div></div>')
-        # Thumbnails of screenshots that no longer exist.
-        for old in os.listdir(thumbs_dir):
-            if old.endswith(".jpg") and old not in wanted:
-                os.remove(os.path.join(thumbs_dir, old))
-        toc += f'<li><a href="#store-{a["slug"]}">{a["name"]}</a></li>'
-        blocks += (f'<article class="media hue-{a["hue"]}" id="store-{a["slug"]}"><h2><img src="{a["dir"]}/assets/icon.png" alt="">{a["name"]}</h2>{rows}</article>\n')
-    here = ""
-    return head("App Store media — Ryion", "App Store screenshots and previews, for review.", here, robots="noindex") + f"""<body class="store-page">
-<a class="skip" href="#main">Skip to the content</a>
-<header class="mast">
-  <a class="wordmark" href="index.html">Ryion</a>
-  <nav aria-label="Apps"><ul class="store-toc">{toc}</ul></nav>
-</header>
-<main id="main" class="store">
-  <header class="store-head">
-    <p class="eyebrow">For review on this Mac</p>
-    <h1>App Store <em>media</em></h1>
-    <p class="lead">Every screenshot as it goes to App Store Connect. Tap one for the full-size PNG. The App Preview videos live outside the repository and play only from the local preview server.</p>
-    <p class="store-off" hidden>This page is meant for the local preview server (<code>python3 serve.py</code>), where the App Preview videos can play.</p>
-  </header>
-{blocks}</main>
-""" + footer(here)
-
-
 def write(rel, text):
     with open(os.path.join(ROOT, rel), "w", encoding="utf-8") as f:
         f.write(text)
@@ -477,4 +384,3 @@ if __name__ == "__main__":
         write(f"{app['dir']}/index.html", product(app))
         for page in DOC_PAGES[app["dir"]]:
             write(f"{app['dir']}/{page}.html", doc(app, page))
-    write("appstore.html", store_media())
