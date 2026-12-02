@@ -78,7 +78,7 @@ BILL = dict(
                       ("{A}screens/ipad-stickie.jpg", "Bill Compass on iPad, with bills laid out as paper notes and tags in the sidebar", "On iPad: a board of paper notes", 1400, 1050)]),
         dict(kind="pledge", id="sync", label="Sync and privacy", title="It syncs, and it stays yours", pledges=[
             ("Privacy", "Bill Compass has no account, no server of ours, and no analytics. Your bills live on your device and sync through <b>your own iCloud</b>, which we cannot read. Nothing is collected, and nothing is sold.", "green"),
-            ("One-time purchase", "<b>Lifetime iCloud Sync — $7.99.</b> Bill Compass works fully on a single device. Keeping the same bills on your iPhone, iPad and Mac is the one thing that costs, and it is bought once — not a subscription. It unlocks on every device signed in to the same Apple Account.", "hue"),
+            ("One-time purchase", "<b>Lifetime iCloud Sync — $9.99.</b> Bill Compass works fully on a single device. Keeping the same bills on your iPhone, iPad and Mac is the one thing that costs, and it is bought once — not a subscription. It unlocks on every device signed in to the same Apple Account.", "hue"),
         ], lead="Add a bill on your phone and it is on your Mac. Appearance stays per device on purpose — a Mac on a desk and a phone in bed are entitled to different answers.",
            after='<a href="{L}sync.html">How iCloud sync works</a> · <a href="{L}privacy.html">Read the full privacy policy</a>'),
     ],
